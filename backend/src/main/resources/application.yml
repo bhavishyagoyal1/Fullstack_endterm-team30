@@ -1,0 +1,73 @@
+server:
+  port: ${MUNIMAI_PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: munim-ai
+  datasource:
+    url: ${MUNIMAI_DB_URL:jdbc:h2:file:./data/munimai;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    driver-class-name: org.h2.Driver
+    username: ${MUNIMAI_DB_USERNAME:sa}
+    password: ${MUNIMAI_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/h2
+    baseline-on-migrate: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+munimai:
+  auth:
+    secret: ${MUNIMAI_AUTH_SECRET:munimai-development-hmac-secret-change-me-2026}
+    issuer: ${MUNIMAI_AUTH_ISSUER:munimai}
+    ttl-minutes: ${MUNIMAI_AUTH_TTL_MINUTES:480}
+    bootstrap:
+      enabled: ${MUNIMAI_AUTH_BOOTSTRAP_ENABLED:true}
+      username: ${MUNIMAI_AUTH_BOOTSTRAP_USERNAME:owner}
+      password: ${MUNIMAI_AUTH_BOOTSTRAP_PASSWORD:munimai123}
+      display-name: ${MUNIMAI_AUTH_BOOTSTRAP_DISPLAY_NAME:Shop Owner}
+  webhook:
+    verify-token: ${MUNIMAI_WEBHOOK_VERIFY_TOKEN:munimai-dev-verify}
+    app-secret: ${MUNIMAI_WEBHOOK_APP_SECRET:}
+    allowed-senders:
+      - ${MUNIMAI_ALLOWED_SENDER_1:+919876543210}
+      - ${MUNIMAI_ALLOWED_SENDER_2:+919812345678}
+      - ${MUNIMAI_ALLOWED_SENDER_3:+919900000001}
+  intent:
+    confidence-threshold: ${MUNIMAI_INTENT_CONFIDENCE_THRESHOLD:0.70}
+  confirmation:
+    ttl-minutes: ${MUNIMAI_CONFIRMATION_TTL_MINUTES:1440}
+  ai:
+    whisper:
+      provider: ${MUNIMAI_AI_WHISPER_PROVIDER:fixture}
+      base-url: ${MUNIMAI_AI_WHISPER_BASE_URL:https://api.openai.com/v1}
+      api-key: ${MUNIMAI_AI_WHISPER_API_KEY:}
+      model: ${MUNIMAI_AI_WHISPER_MODEL:whisper-1}
+      timeout-seconds: ${MUNIMAI_AI_WHISPER_TIMEOUT_SECONDS:60}
+
+logging:
+  level:
+    root: INFO
+    com.munimai: INFO
+    org.hibernate.SQL: WARN
