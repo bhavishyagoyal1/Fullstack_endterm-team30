@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Munim AI — turn Hindi, Hinglish and English voice notes into a shopkeeper's ledger.">
+    <title>Munim AI · Voice-Note Khata</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="loginView" class="login-shell">
+    <div class="login-visual">
+        <div class="brand-lockup">
+            <span class="brand-mark">म</span>
+            <div>
+                <p class="eyebrow">Voice-note khata</p>
+                <h1>Munim AI</h1>
+            </div>
+        </div>
+        <p class="login-lead">Bol kar likho. Verify karo. Ledger hamesha saaf rahe.</p>
+        <div class="example-note">
+            <span class="wave-icon">〰</span>
+            <p>“Ramesh Kumar ko 500 diye diesel ke liye”</p>
+            <span class="chip">Hindi · Hinglish · English</span>
+        </div>
+        <div class="trust-row">
+            <span>Allowlisted senders</span>
+            <span>Deduplicated</span>
+            <span>Auditable</span>
+        </div>
+    </div>
+    <div class="login-card">
+        <p class="eyebrow">Shop owner login</p>
+        <h2>Open your khata</h2>
+        <p class="muted">Use the seeded demo account or your configured credentials.</p>
+        <form id="loginForm" class="stack">
+            <label>Username
+                <input id="loginUsername" name="username" value="owner" autocomplete="username" required>
+            </label>
+            <label>Password
+                <input id="loginPassword" name="password" type="password" value="munimai123" autocomplete="current-password" required>
+            </label>
+            <button class="btn btn-primary" type="submit">Sign in</button>
+            <p id="loginError" class="form-error" hidden></p>
+        </form>
+        <p class="demo-hint">Demo: <code>owner</code> / <code>munimai123</code></p>
+    </div>
+</div>
+
+<div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+        <div class="brand-lockup">
+            <span class="brand-mark">म</span>
+            <div>
+                <p class="eyebrow">Voice-note khata</p>
+                <h1>Munim AI</h1>
+            </div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+            <button class="nav-item active" data-tab="overview"><span>◉</span> Overview</button>
+            <button class="nav-item" data-tab="contacts"><span>☰</span> Contacts</button>
+            <button class="nav-item" data-tab="confirmations"><span>✓</span> Confirm <span id="confirmBadge" class="badge" hidden>0</span></button>
+            <button class="nav-item" data-tab="audit"><span>⌕</span> Audit</button>
+            <button class="nav-item" data-tab="lab"><span>⚡</span> Webhook Lab</button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <span class="avatar" id="userInitial">S</span>
+                <div>
+                    <strong id="userName">Shop Owner</strong>
+                    <small id="userRole">OWNER</small>
+                </div>
+            </div>
+            <button id="logoutBtn" class="btn btn-ghost btn-small">Log out</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow" id="tabEyebrow">Today's khata</p>
+                <h2 id="tabTitle">Overview</h2>
+            </div>
+            <div class="topbar-actions">
+                <span class="status-pill"><span class="status-dot"></span> Live API</span>
+                <button class="btn btn-ghost btn-small" id="refreshBtn">Refresh</button>
+            </div>
+        </header>
+
+        <section id="tab-overview" class="tab-panel active">
+            <div class="stats-grid">
+                <article class="stat-card accent-green">
+                    <p>Total receivable</p>
+                    <h3 id="statReceivable">₹0</h3>
+                    <small>Customers owe the shop</small>
+                </article>
+                <article class="stat-card accent-red">
+                    <p>Total payable</p>
+                    <h3 id="statPayable">₹0</h3>
+                    <small>Shop owes customers</small>
+                </article>
+                <article class="stat-card">
+                    <p>Contacts</p>
+                    <h3 id="statContacts">0</h3>
+                    <small>Active khata accounts</small>
+                </article>
+                <article class="stat-card accent-amber">
+                    <p>Needs confirmation</p>
+                    <h3 id="statPending">0</h3>
+                    <small>Ambiguous names or values</small>
+                </article>
+            </div>
+
+            <div class="content-grid">
+                <article class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Balances</p>
+                            <h3>Contact dashboard</h3>
+                        </div>
+                        <button class="link-btn" data-tab-jump="contacts">View all</button>
+                    </div>
+                    <div id="overviewContacts" class="contact-mini-list empty-state">No contacts yet.</div>
+                </article>
+                <article class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Needs a human check</p>
+                            <h3>Pending confirmations</h3>
+                        </div>
+                        <button class="link-btn" data-tab-jump="confirmations">Review</button>
+                    </div>
+                    <div id="overviewPending" class="pending-mini-list empty-state">Nothing waiting. Sab clear hai.</div>
+                </article>
+            </div>
+
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">Append-only ledger</p>
+                        <h3>Recent activity</h3>
+                    </div>
+                    <span class="muted small">Reversals create compensating entries</span>
+                </div>
+                <div id="overviewLedger" class="table-wrap empty-state">No ledger entries yet. Send a voice note in Webhook Lab.</div>
+            </article>
+        </section>
+
+        <section id="tab-contacts" class="tab-panel">
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">Khata book</p>
+                        <h3>Contacts & balances</h3>
+                    </div>
+                    <input id="contactSearch" class="search-input" placeholder="Search name or phone…" aria-label="Search contacts">
+                </div>
+                <div id="contactsTable" class="table-wrap empty-state">Loading contacts…</div>
+            </article>
+        </section>
+
+        <section id="tab-confirmations" class="tab-panel">
+            <div class="section-intro">
+                <div>
+                    <p class="eyebrow">Human in the loop</p>
+                    <h3>Confirm before writing</h3>
+                    <p class="muted">Amounts are compared across extracted candidates. Ambiguous names show every matching contact.</p>
+                </div>
+            </div>
+            <div id="confirmationList" class="confirmation-list empty-state">Loading confirmations…</div>
+        </section>
+
+        <section id="tab-audit" class="tab-panel">
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <p class="eyebrow">Trace every step</p>
+                        <h3>Transcript & confirmation audit</h3>
+                    </div>
+                    <button id="auditRefreshBtn" class="btn btn-ghost btn-small">Reload audit</button>
+                </div>
+                <div id="auditList" class="audit-list empty-state">Loading audit trail…</div>
+            </article>
+        </section>
+
+        <section id="tab-lab" class="tab-panel">
+            <div class="lab-grid">
+                <article class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Fixture / WhatsApp adapter</p>
+                            <h3>Send a test voice note</h3>
+                        </div>
+                        <span class="chip">POST /api/webhooks/whatsapp</span>
+                    </div>
+                    <form id="webhookForm" class="stack">
+                        <div class="form-row">
+                            <label>Sender (allowlisted)
+                                <input id="whSender" value="+919876543210" required>
+                            </label>
+                            <label>Sender name
+                                <input id="whSenderName" value="Ramesh Kumar">
+                            </label>
+                        </div>
+                        <div class="form-row">
+                            <label>Message ID (dedupe key)
+                                <input id="whMessageId" required>
+                            </label>
+                            <label>Type
+                                <select id="whType">
+                                    <option value="text">Text</option>
+                                    <option value="audio">Audio fixture</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label id="whTextLabel">Note text
+                            <textarea id="whText" rows="3" placeholder="Ramesh Kumar ko 500 diye diesel ke liye"></textarea>
+                        </label>
+                        <label id="whTranscriptLabel" hidden>Audio transcript (fixture Whisper output)
+                            <textarea id="whTranscript" rows="3" placeholder="Sunita Devi ne 750 diye"></textarea>
+                        </label>
+                        <div class="button-row">
+                            <button class="btn btn-primary" type="submit">Send to webhook</button>
+                            <button class="btn btn-ghost" type="button" id="replayBtn" disabled>Replay duplicate</button>
+                        </div>
+                    </form>
+                    <div id="webhookResult" class="response-box" hidden></div>
+                </article>
+
+                <aside class="panel recipe-panel">
+                    <div class="panel-head">
+                        <div>
+                            <p class="eyebrow">Demo checklist</p>
+                            <h3>Three-click scenarios</h3>
+                        </div>
+                    </div>
+                    <button class="recipe" data-recipe="auto">
+                        <strong>1 · Auto-post a clear entry</strong>
+                        <span>Ramesh Kumar ko 500 diye diesel ke liye</span>
+                    </button>
+                    <button class="recipe" data-recipe="amount">
+                        <strong>2 · Ambiguous amount</strong>
+                        <span>Ramesh Kumar ko 500 diye, diesel 1200 ka bill</span>
+                    </button>
+                    <button class="recipe" data-recipe="name">
+                        <strong>3 · Ambiguous name</strong>
+                        <span>Ramesh ko 250 liye</span>
+                    </button>
+                    <button class="recipe" data-recipe="audio">
+                        <strong>4 · Audio fixture</strong>
+                        <span>Sunita Devi ne 750 diye</span>
+                    </button>
+                    <div class="lab-note">
+                        <strong>Dedupe proof</strong>
+                        <p>Send any message, then press <em>Replay duplicate</em>. The same <code>messageId</code> returns a duplicate result and writes nothing new.</p>
+                    </div>
+                    <div class="lab-note">
+                        <strong>Undo proof</strong>
+                        <p>Open a contact, reverse a posted entry, and inspect the compensating <code>REVERSAL</code> row in the ledger and audit trail.</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+<script src="/app.js" defer></script>
+</body>
+</html>
